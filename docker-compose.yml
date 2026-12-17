@@ -1,0 +1,19 @@
+services:
+  redpanda:
+    image: redpandadata/redpanda:v24.2.7
+    container_name: redpanda
+    command:
+      - redpanda
+      - start
+      - --mode=dev-container
+      - --smp=1
+      - --memory=1G
+      - --kafka-addr=0.0.0.0:9092
+      - --advertise-kafka-addr=127.0.0.1:9092
+    ports:
+      - "127.0.0.1:9092:9092"
+    volumes:
+      - redpanda-data:/var/lib/redpanda/data
+
+volumes:
+  redpanda-data:

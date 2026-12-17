@@ -1,0 +1,6 @@
+kafka-python==2.2.15
+streamlit>=1.52
+pandas>=2.2
+altair>=5.5
+requests>=2.32
+pytest>=8
