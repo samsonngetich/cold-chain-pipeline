@@ -1,5 +1,9 @@
 # Real-time cold-chain pipeline (Lab 3, Track B)
 
+**Student:** Samson Ngetich, SCT221-D1-0067/2023
+
+**GitHub:** [samsonngetich](https://github.com/samsonngetich) · [Repository](https://github.com/samsonngetich/cold-chain-pipeline)
+
 Simulated cold-room sensors → Redpanda (Kafka API) → Python consumer → SQLite → Streamlit dashboard and SMS alert.
 
 ![Architecture](docs/architecture.png)
@@ -30,12 +34,12 @@ python consumer.py
 python producer.py --minutes 15
 ```
 
-| About when | What you should see |
-|---|---|
-| 1.5 min | CR-N204 goes above 8 °C for one minute. No alert: a door was left open |
-| 2–4 min | CR-K304 shows SILENT, then its backlog fills in |
-| 6.5 min | CR-M118 alert after five minutes above 8 °C |
-| 9 min | CR-M118 recovers and the alert resolves |
+| About when | What you should see                                                    |
+| ---------- | ---------------------------------------------------------------------- |
+| 1.5 min    | CR-N204 goes above 8 °C for one minute. No alert: a door was left open |
+| 2–4 min    | CR-K304 shows SILENT, then its backlog fills in                        |
+| 6.5 min    | CR-M118 alert after five minutes above 8 °C                            |
+| 9 min      | CR-M118 recovers and the alert resolves                                |
 
 ## Prove it
 
@@ -48,14 +52,14 @@ To start again from nothing: `docker compose down -v`, then delete `coldchain.db
 
 ## Design choices
 
-| Choice | Why |
-|---|---|
-| Event-time windows | A reading belongs to when it was taken, not when the network delivered it |
-| 60 s allowed lateness | Absorbs normal mobile-network delay; a longer wait would close windows later |
-| Watermark per device | One offline room neither blocks the others nor loses its backlog |
-| Alert on readings, not the window average | An average can hide a breach that spans two windows |
-| Database first, then offset | A crash causes repeats, never loss; `event_id` removes the repeats |
-| Key = `device_id` | Kafka orders events only within a partition |
+| Choice                                    | Why                                                                          |
+| ----------------------------------------- | ---------------------------------------------------------------------------- |
+| Event-time windows                        | A reading belongs to when it was taken, not when the network delivered it    |
+| 60 s allowed lateness                     | Absorbs normal mobile-network delay; a longer wait would close windows later |
+| Watermark per device                      | One offline room neither blocks the others nor loses its backlog             |
+| Alert on readings, not the window average | An average can hide a breach that spans two windows                          |
+| Database first, then offset               | A crash causes repeats, never loss; `event_id` removes the repeats           |
+| Key = `device_id`                         | Kafka orders events only within a partition                                  |
 
 Latency runs from `event_time` to the moment the dashboard server has built the refresh containing that event. Browser drawing time is not included. All clocks are on one computer, so there is no clock skew; real sensors would need NTP.
 
